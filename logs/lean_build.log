@@ -1,0 +1,400 @@
+ℹ [6676/6703] Built C7.Capacity (6.1s)
+info: C7/Capacity.lean:264:0: 'C7.capacity_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [6678/6703] Built C7.Node (4.7s)
+⚠ [6679/6703] Ran C7.Node:irArts
+⚠ [6680/6703] Built C7.Rules (26s)
+info: C7/Rules.lean:107:0: 'C7.node' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Rules.lean:108:0: 'C7.node_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Rules.lean:109:0: 'C7.spine_lawful' depends on axioms: [propext, Classical.choice]
+⚠ [6681/6703] Ran C7.Rules:irArts
+⚠ [6682/6703] Built C7.Lift (4.4s)
+⚠ [6683/6703] Ran C7.Lift:irArts
+⚠ [6684/6703] Built C7.Blocks (12s)
+info: C7/Blocks.lean:116:0: 'C7.ext_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Blocks.lean:117:0: 'C7.par_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [6685/6703] Ran C7.Blocks:irArts
+⚠ [6686/6703] Built C7.Trees (5.1s)
+info: C7/Trees.lean:151:0: 'C7.join_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Trees.lean:152:0: 'C7.call_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Trees.lean:153:0: 'C7.plain_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Trees.lean:154:0: 'C7.spine_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [6687/6703] Ran C7.Trees:irArts
+⚠ [6688/6703] Built C7.Rounds (6.3s)
+info: C7/Rounds.lean:171:0: 'C7.final' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Rounds.lean:172:0: 'C7.seq_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Rounds.lean:173:0: 'C7.round_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [6689/6703] Ran C7.Rounds:irArts
+⚠ [6690/6703] Built C7.Words (3.0s)
+warning: C7/Words.lean:94:16: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: C7/Words.lean:94:16: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: C7/Words.lean:203:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Words.lean:212:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Words.lean:230:23: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Words.lean:230:35: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Words.lean:230:23: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Seed.cls, if_neg h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: C7/Words.lean:393:0: 'C7.p0_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Words.lean:394:0: 'C7.Seed.famOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [6691/6703] Ran C7.Words:irArts
+⚠ [6692/6703] Built C7.Public (4.4s)
+warning: C7/Public.lean:79:18: This simp argument is unused:
+  List.mem_product
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pairsFor, mem_allCl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: C7/Public.lean:96:40: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Public.lean:97:40: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Public.lean:150:11: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Public.lean:162:13: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Public.lean:164:13: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Public.lean:231:8: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:231:20: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:235:8: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Public.lean:262:8: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:262:8: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:286:8: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Public.lean:295:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:341:8: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:390:8: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Public.lean:406:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:406:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:418:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Public.lean:425:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:452:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Public.lean:457:6: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:481:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:481:25: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:482:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Public.lean:482:33: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Public.lean:515:45: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Public.lean:543:6: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Public.lean:543:25: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:548:6: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:571:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:571:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:576:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Public.lean:687:25: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:690:36: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Public.lean:690:47: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Public.lean:708:25: Variable name `hs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: C7/Public.lean:743:0: 'C7.mkPub_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Public.lean:744:0: 'C7.mkPub' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [6693/6703] Ran C7.Public:irArts
+⚠ [6694/6703] Built C7.Cert (7.4s)
+warning: C7/Cert.lean:39:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Cert.lean:42:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Cert.lean:47:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Cert.lean:47:19: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Cert.lean:51:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Cert.lean:51:40: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Cert.lean:95:9: Variable name `ws` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ws
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: C7/Cert.lean:228:0: 'C7.Cert.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [6695/6703] Ran C7.Cert:irArts
+⚠ [6696/6703] Built C7.Bound (13s)
+warning: C7/Bound.lean:59:29: Variable name `hn` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hn
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:166:12: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Bound.lean:166:23: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Bound.lean:167:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Bound.lean:167:23: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Bound.lean:169:14: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Bound.lean:169:25: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Bound.lean:170:14: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Bound.lean:170:25: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Bound.lean:251:29: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: C7/Bound.lean:252:29: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: C7/Bound.lean:258:21: Variable name `i` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _i
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:258:23: Variable name `j` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _j
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:259:22: Variable name `i` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _i
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:259:24: Variable name `j` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _j
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:270:4: Variable name `w` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _w
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:270:9: Variable name `ws` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ws
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:270:13: Variable name `v` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:270:18: Variable name `vs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _vs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:271:4: Variable name `w` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _w
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:271:9: Variable name `ws` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ws
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:271:13: Variable name `v` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: C7/Bound.lean:271:18: Variable name `vs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _vs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: C7/Bound.lean:462:0: 'C7.Cert.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Bound.lean:463:0: 'C7.Cert.boundF' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [6697/6703] Ran C7.Bound:irArts
+⚠ [6698/6703] Built C7.Q1Data (42s)
+⚠ [6699/6703] Ran C7.Q1Data:irArts
+⚠ [6700/6703] Built C7.Q1Check (139s)
+info: C7/Q1Check.lean:11:0: 'C7.q1_check' depends on axioms: [propext, Classical.choice, Quot.sound, C7.q1_check._native.native_decide.ax_1_1]
+⚠ [6701/6703] Ran C7.Q1Check:irArts
+⚠ [6702/6703] Built C7.Q1Bound (64s)
+info: C7/Q1Bound.lean:13:0: 179382191992104637838208006558582003521497868081
+info: C7/Q1Bound.lean:22:0: 'C7.q1_check' depends on axioms: [propext, Classical.choice, Quot.sound, C7.q1_check._native.native_decide.ax_1_1]
+info: C7/Q1Bound.lean:23:0: 'C7.q1_weight' depends on axioms: [propext, Classical.choice, Quot.sound, C7.q1_weight._native.native_decide.ax_1_1]
+info: C7/Q1Bound.lean:24:0: 'C7.core_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: C7/Q1Bound.lean:25:0: 'C7.q1_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ C7.q1_check._native.native_decide.ax_1_1,
+ C7.q1_weight._native.native_decide.ax_1_1]
+⚠ [6703/6703] Ran C7.Q1Bound:irArts
+Build completed successfully (6703 jobs).
+
+real	5m36.027s
+user	0m0.046s
+sys	0m0.015s

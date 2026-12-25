@@ -1,0 +1,746 @@
+diff -ruN a/C7/Bound.lean b/C7/Bound.lean
+--- a/C7/Bound.lean	2026-12-25 23:08:27.178418700 +0300
++++ b/C7/Bound.lean	2026-12-25 23:08:31.834495800 +0300
+@@ -321,7 +321,7 @@
+ 
+ /-- The bound from a passing check and an integer estimate above `U`. -/
+ theorem Cert.bound {D : Cert} (hD : D.check = true) (hU : 0 < U) {num den : ℕ} (hn : 0 < num) (hle : den ≤ num)
+-    (hd : 0 < den) (hw : U < D.weightN U num den) : ((num : ℝ) / den) < shannonCapacityC7 := by
++    (hd : 0 < den) (hw : U < D.weightN U num den) : Beats ((num : ℝ) / den) := by
+   have hlo := D.weightN_lo (U := U) (den := den) hn
+   unfold Lo at hlo
+   have hU' : (0 : ℝ) < U := by exact_mod_cast hU
+@@ -455,7 +455,7 @@
+ 
+ /-- The bound, using the fast estimate. -/
+ theorem Cert.boundF {D : Cert} (hD : D.check = true) (hU : 0 < U) {num den : ℕ} (hn : 0 < num) (hle : den ≤ num)
+-    (hd : 0 < den) (hw : U < D.weightF U num den) : ((num : ℝ) / den) < shannonCapacityC7 :=
++    (hd : 0 < den) (hw : U < D.weightF U num den) : Beats ((num : ℝ) / den) :=
+   Cert.bound hD hU hn hle hd (D.weightF_eq U num den ▸ hw)
+ 
+ end C7
+diff -ruN a/C7/Capacity.lean b/C7/Capacity.lean
+--- a/C7/Capacity.lean	2026-12-25 23:08:27.601688900 +0300
++++ b/C7/Capacity.lean	2026-12-25 23:08:31.938302300 +0300
+@@ -1,26 +1,261 @@
+ import C9a.PartialCode
+ 
+-/-! For any `t ≥ 1`: a partial code of weight above one at rate `t` gives `t < Θ(C₇)`. -/
++/-! Shannon's disjoint-union step on top of the partial-code lemma.
++
++The letters of a partial word are pool groups (`C9a/Pool.lean`). A partial code of weight above one at rate `t`
++(five letters per group) gives, for every length `j`, an independent set `S_j` of pool-group words with
++`T^j ≤ T^n |S_j|`, `T = t^5`. The two groups 700 and 11554 lie outside the pool and are far from every pool group
++and from each other. Words on `N` groups that put an `S_k` word on a set `K` of `k` groups and one of the two outside
++groups on each other group are pairwise separated, so `α(C₇^{5N}) ≥ Σ_K |S_|K|| 2^{N-|K|} ≥ (T+2)^N / T^n`.
++Hence every `R > 0` with `R^5 < t^5 + 2` is below `Θ(C₇)`. -/
+ 
+ namespace C7
+ open C9aShannon
+ 
++/-- What a certificate at rate `t` proves once the two outside groups are added back. -/
++def Beats (t : ℝ) : Prop := ∀ R : ℝ, 0 < R → R ^ 5 < t ^ 5 + 2 → R < shannonCapacityC7
++
++/-- The two outside groups are not pool groups, are far apart, and are far from every pool group. -/
++theorem core_facts : 700 ∉ POOL ∧ 11554 ∉ POOL ∧ ¬ adjG 700 11554 ∧
++    ∀ x ∈ POOL, ¬ adjG 700 x ∧ ¬ adjG 11554 x := by
++  decide +kernel
++
++/-- The outside group chosen by a bit. -/
++def coreVal (b : Bool) : ℕ := if b then 700 else 11554
++
++theorem coreVal_not_mem (b : Bool) : coreVal b ∉ POOL := by
++  cases b <;> simp [coreVal, core_facts.1, core_facts.2.1]
++
++theorem coreVal_far_pool (b : Bool) (x : ℕ) (hx : x ∈ POOL) : ¬ adjG (coreVal b) x := by
++  cases b
++  · exact (core_facts.2.2.2 x hx).2
++  · exact (core_facts.2.2.2 x hx).1
++
++theorem coreVal_far {b b' : Bool} (h : b ≠ b') : ¬ adjG (coreVal b) (coreVal b') := by
++  cases b <;> cases b'
++  · exact absurd rfl h
++  · exact fun e => core_facts.2.2.1 (adjG_symm e)
++  · exact core_facts.2.2.1
++  · exact absurd rfl h
++
++section mix
++variable {N : ℕ}
++
++/-- A pool word on the groups of `K`, an outside group on every other group. -/
++noncomputable def mixMk (K : Finset (Fin N)) (s : Fin K.card → Ltr) (c : {i // i ∉ K} → Bool) : Fin N → ℕ :=
++  fun i => if h : i ∈ K then (s (K.equivFin ⟨i, h⟩)).1 else coreVal (c ⟨i, h⟩)
++
++theorem mixMk_mem_pool (K : Finset (Fin N)) (s : Fin K.card → Ltr) (c : {i // i ∉ K} → Bool) (i : Fin N) :
++    mixMk K s c i ∈ POOL ↔ i ∈ K := by
++  unfold mixMk
++  by_cases h : i ∈ K
++  · simp only [h, dite_true, iff_true]; exact (s _).2
++  · simp only [h, dite_false, iff_false]; exact coreVal_not_mem _
++
++theorem mixMk_at (K : Finset (Fin N)) (s : Fin K.card → Ltr) (c : {i // i ∉ K} → Bool) (r : Fin K.card) :
++    mixMk K s c (K.equivFin.symm r).1 = (s r).1 := by
++  unfold mixMk
++  have h : (K.equivFin.symm r).1 ∈ K := (K.equivFin.symm r).2
++  simp only [h, dite_true, Subtype.coe_eta, Equiv.apply_symm_apply]
++
++theorem mixMk_off (K : Finset (Fin N)) (s : Fin K.card → Ltr) (c : {i // i ∉ K} → Bool) (j : {i // i ∉ K}) :
++    mixMk K s c j.1 = coreVal (c j) := by
++  unfold mixMk
++  simp only [j.2, dite_false, Subtype.coe_eta]
++
++/-- Two group words separate: some group pair is far apart. -/
++def GSep (u v : Fin N → ℕ) : Prop := ∃ g, ¬ adjG (u g) (v g)
++
++theorem mixMk_sep_same {K : Finset (Fin N)} {s₁ s₂ : Fin K.card → Ltr} {c₁ c₂ : {i // i ∉ K} → Bool}
++    (hind : s₁ ≠ s₂ → ∃ r, ¬ adjL (s₁ r) (s₂ r)) (hne : mixMk K s₁ c₁ ≠ mixMk K s₂ c₂) :
++    GSep (mixMk K s₁ c₁) (mixMk K s₂ c₂) := by
++  by_cases hss : s₁ = s₂
++  · subst hss
++    by_cases hcc : c₁ = c₂
++    · exact absurd (by rw [hcc]) hne
++    · obtain ⟨j, hj⟩ := Function.ne_iff.mp hcc
++      refine ⟨j.1, ?_⟩
++      rw [mixMk_off, mixMk_off]
++      exact coreVal_far hj
++  · obtain ⟨r, hr⟩ := hind hss
++    refine ⟨(K.equivFin.symm r).1, ?_⟩
++    rw [mixMk_at, mixMk_at]
++    exact hr
++
++theorem mixMk_sep_diff {K₁ K₂ : Finset (Fin N)} (s₁ : Fin K₁.card → Ltr) (s₂ : Fin K₂.card → Ltr)
++    (c₁ : {i // i ∉ K₁} → Bool) (c₂ : {i // i ∉ K₂} → Bool) (hK : K₁ ≠ K₂) :
++    GSep (mixMk K₁ s₁ c₁) (mixMk K₂ s₂ c₂) := by
++  obtain ⟨i, hi⟩ : ∃ i, ¬ (i ∈ K₁ ↔ i ∈ K₂) := by
++    by_contra h
++    push Not at h
++    exact hK (Finset.ext h)
++  refine ⟨i, ?_⟩
++  by_cases h1 : i ∈ K₁
++  · have h2 : i ∉ K₂ := fun h2 => hi ⟨fun _ => h2, fun _ => h1⟩
++    have hp := (mixMk_mem_pool K₁ s₁ c₁ i).mpr h1
++    have hv : mixMk K₂ s₂ c₂ i = coreVal (c₂ ⟨i, h2⟩) := mixMk_off K₂ s₂ c₂ ⟨i, h2⟩
++    rw [hv]
++    exact fun e => coreVal_far_pool _ _ hp (adjG_symm e)
++  · have h2 : i ∈ K₂ := by
++      by_contra h2
++      exact hi ⟨fun h => absurd h h1, fun h => absurd h h2⟩
++    have hp := (mixMk_mem_pool K₂ s₂ c₂ i).mpr h2
++    have hv : mixMk K₁ s₁ c₁ i = coreVal (c₁ ⟨i, h1⟩) := mixMk_off K₁ s₁ c₁ ⟨i, h1⟩
++    rw [hv]
++    exact coreVal_far_pool _ _ hp
++
++theorem mixMk_inj (K : Finset (Fin N)) : Function.Injective (fun p : (Fin K.card → Ltr) × ({i // i ∉ K} → Bool) =>
++    mixMk K p.1 p.2) := by
++  rintro ⟨s, c⟩ ⟨s', c'⟩ h
++  simp only at h
++  have hs : s = s' := by
++    funext r
++    have := congrFun h (K.equivFin.symm r).1
++    rw [mixMk_at, mixMk_at] at this
++    exact Subtype.ext this
++  have hc : c = c' := by
++    funext j
++    have := congrFun h j.1
++    rw [mixMk_off, mixMk_off] at this
++    cases hb : c j <;> cases hb' : c' j <;> simp_all [coreVal]
++  rw [hs, hc]
++
++/-- All mixed words, with the pool words of length `k` taken from `SS k`. -/
++noncomputable def mixPiece (SS : (k : ℕ) → Finset (Fin k → Ltr)) (K : Finset (Fin N)) : Finset (Fin N → ℕ) :=
++  (SS K.card ×ˢ (Finset.univ : Finset ({i // i ∉ K} → Bool))).image fun p => mixMk K p.1 p.2
++
++noncomputable def mixBig (SS : (k : ℕ) → Finset (Fin k → Ltr)) : Finset (Fin N → ℕ) :=
++  (Finset.univ : Finset (Finset (Fin N))).biUnion (mixPiece SS)
++
++theorem mixBig_sep (SS : (k : ℕ) → Finset (Fin k → Ltr)) (hSS : ∀ k, LIndep k (SS k)) :
++    ∀ u ∈ mixBig (N := N) SS, ∀ v ∈ mixBig SS, u ≠ v → GSep u v := by
++  intro u hu v hv hne
++  obtain ⟨K₁, _, hu⟩ := Finset.mem_biUnion.mp hu
++  obtain ⟨K₂, _, hv⟩ := Finset.mem_biUnion.mp hv
++  obtain ⟨⟨s₁, c₁⟩, hp₁, rfl⟩ := Finset.mem_image.mp hu
++  obtain ⟨⟨s₂, c₂⟩, hp₂, rfl⟩ := Finset.mem_image.mp hv
++  have hs₁ := (Finset.mem_product.mp hp₁).1
++  have hs₂ := (Finset.mem_product.mp hp₂).1
++  by_cases hK : K₁ = K₂
++  · subst hK
++    refine mixMk_sep_same (fun hne' => ?_) hne
++    have := hSS _ s₁ hs₁ s₂ hs₂
++    by_contra hall
++    push Not at hall
++    exact this ⟨hne', hall⟩
++  · exact mixMk_sep_diff s₁ s₂ c₁ c₂ hK
++
++theorem card_compl_sub (K : Finset (Fin N)) : Fintype.card {i // i ∉ K} = N - K.card := by
++  rw [Fintype.card_subtype_compl, Fintype.card_coe, Fintype.card_fin]
++
++theorem mixBig_card (SS : (k : ℕ) → Finset (Fin k → Ltr)) :
++    (mixBig (N := N) SS).card = ∑ K : Finset (Fin N), (SS K.card).card * 2 ^ (N - K.card) := by
++  unfold mixBig
++  rw [Finset.card_biUnion]
++  · refine Finset.sum_congr rfl fun K _ => ?_
++    unfold mixPiece
++    rw [Finset.card_image_of_injective _ (mixMk_inj K), Finset.card_product, Finset.card_univ,
++      Fintype.card_fun, Fintype.card_bool, card_compl_sub]
++  · intro K₁ _ K₂ _ hK
++    rw [Function.onFun, Finset.disjoint_left]
++    intro w hw₁ hw₂
++    obtain ⟨⟨s₁, c₁⟩, _, rfl⟩ := Finset.mem_image.mp hw₁
++    obtain ⟨⟨s₂, c₂⟩, _, he⟩ := Finset.mem_image.mp hw₂
++    apply hK
++    ext i
++    rw [← mixMk_mem_pool K₁ s₁ c₁ i, ← mixMk_mem_pool K₂ s₂ c₂ i, he]
++
++/-- Spell each group out as its five letters. -/
++def mixEnc (w : Fin N → ℕ) : Fin (N * 5) → Fin 7 :=
++  fun k => dig (w (finProdFinEquiv.symm k).1) (finProdFinEquiv.symm k).2
++
++theorem enc_far {u v : Fin N → ℕ} (h : GSep u v) : ∃ k, ¬ adjC7 (mixEnc u k) (mixEnc v k) := by
++  obtain ⟨g, hg⟩ := h
++  have : ∃ i : Fin 5, ¬ adjC7 (dig (u g) i) (dig (v g) i) := by
++    by_contra hall
++    push Not at hall
++    exact hg hall
++  obtain ⟨i, hi⟩ := this
++  refine ⟨finProdFinEquiv (g, i), ?_⟩
++  simpa [mixEnc] using hi
++
++theorem mixBig_letters (SS : (k : ℕ) → Finset (Fin k → Ltr)) (hSS : ∀ k, LIndep k (SS k)) :
++    IsIndepSet (N * 5) ((mixBig (N := N) SS).image mixEnc) ∧ ((mixBig (N := N) SS).image mixEnc).card = (mixBig (N := N) SS).card := by
++  have hsep := mixBig_sep (N := N) SS hSS
++  constructor
++  · intro x hx y hy hadj
++    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
++    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
++    have huv : u ≠ v := fun e => hadj.1 (by rw [e])
++    obtain ⟨k, hk⟩ := enc_far (hsep u hu v hv huv)
++    exact hk (hadj.2 k)
++  · refine Finset.card_image_of_injOn fun u hu v hv he => ?_
++    by_contra huv
++    obtain ⟨k, hk⟩ := enc_far (hsep u hu v hv huv)
++    exact hk (by rw [show mixEnc u = mixEnc v from he]; exact adjC7_refl _)
++
++end mix
++
++/-- The step from pool-word sets of every length to the capacity bound. -/
++theorem beats_of_seq {T : ℝ} (hT : 1 ≤ T) {n : ℕ} (SS : (k : ℕ) → Finset (Fin k → Ltr))
++    (hSS : ∀ k, LIndep k (SS k)) (hb : ∀ k, T ^ k ≤ T ^ n * ((SS k).card : ℝ)) :
++    ∀ R : ℝ, 0 < R → R ^ 5 < T + 2 → R < shannonCapacityC7 := by
++  intro R hR hR5
++  have hT0 : 0 < T := lt_of_lt_of_le one_pos hT
++  have hTn : 0 < T ^ n := pow_pos hT0 n
++  have hR50 : 0 < R ^ 5 := pow_pos hR 5
++  set a : ℝ := (T + 2) / R ^ 5
++  have ha : 1 < a := (one_lt_div hR50).mpr hR5
++  obtain ⟨N, hN⟩ := pow_unbounded_of_one_lt (T ^ n) ha
++  have hNpos : 0 < N := by
++    rcases Nat.eq_zero_or_pos N with h | h
++    · rw [h, pow_zero] at hN
++      exact absurd hN (not_lt.mpr (one_le_pow₀ hT))
++    · exact h
++  obtain ⟨hind, hcard⟩ := mixBig_letters (N := N) SS hSS
++  -- count: |mixBig| ≥ (T+2)^N / T^n
++  have hsum : (T + 2) ^ N ≤ T ^ n * ((mixBig (N := N) SS).card : ℝ) := by
++    rw [mixBig_card, Nat.cast_sum, Finset.mul_sum]
++    have key := Finset.sum_pow_mul_eq_add_pow T 2 (Finset.univ : Finset (Fin N))
++    rw [Finset.powerset_univ, Finset.card_univ, Fintype.card_fin] at key
++    rw [← key]
++    refine Finset.sum_le_sum fun K _ => ?_
++    push_cast
++    have h2 : (0 : ℝ) ≤ 2 ^ (N - K.card) := by positivity
++    calc T ^ K.card * 2 ^ (N - K.card) ≤ (T ^ n * ((SS K.card).card : ℝ)) * 2 ^ (N - K.card) :=
++          mul_le_mul_of_nonneg_right (hb K.card) h2
++      _ = T ^ n * (((SS K.card).card : ℝ) * 2 ^ (N - K.card)) := by ring
++  have hlt : R ^ (N * 5) < (((mixBig (N := N) SS).image mixEnc).card : ℝ) := by
++    rw [hcard]
++    have e1 : (T + 2) ^ N = a ^ N * (R ^ 5) ^ N := by
++      rw [← mul_pow, show a * R ^ 5 = T + 2 from div_mul_cancel₀ _ hR50.ne']
++    have h3 : T ^ n * (R ^ 5) ^ N < a ^ N * (R ^ 5) ^ N :=
++      mul_lt_mul_of_pos_right hN (pow_pos hR50 N)
++    rw [← e1] at h3
++    have h4 : T ^ n * (R ^ 5) ^ N < T ^ n * ((mixBig (N := N) SS).card : ℝ) := lt_of_lt_of_le h3 hsum
++    have h5 := lt_of_mul_lt_mul_left h4 hTn.le
++    rw [← pow_mul, mul_comm 5 N] at h5
++    exact h5
++  -- root
++  have hd : 0 < N * 5 := Nat.mul_pos hNpos (by norm_num)
++  have hmax : R ^ (N * 5) < (maxIndepSet (N * 5) : ℝ) :=
++    lt_of_lt_of_le hlt (by exact_mod_cast card_le_maxIndepSet hind)
++  have hd' : (0 : ℝ) < ((N * 5 : ℕ) : ℝ) := Nat.cast_pos.mpr hd
++  have hroot := Real.rpow_lt_rpow (pow_nonneg hR.le (N * 5)) hmax (inv_pos.mpr hd')
++  rw [← Real.rpow_natCast, ← Real.rpow_mul hR.le, mul_inv_cancel₀ hd'.ne', Real.rpow_one] at hroot
++  exact lt_of_lt_of_le hroot (le_ciSup shannonCapacityC7_bddAbove ⟨N * 5, hd⟩)
++
+ theorem capacity_gt_of_partialCode {n : ℕ} (hn : 0 < n) {t : ℝ} (ht : 1 ≤ t)
+-    {C : Finset (PartialWord (Fin n))} (hC : IsPartialCode C) (hW : 1 < pwWeight t C) :
+-    t < shannonCapacityC7 := by
+-  obtain ⟨d, hd, S, hS, hlt⟩ := exists_indepSet_of_partialCode hn ht hC hW
+-  have h0 : (0 : ℝ) ≤ t := le_trans zero_le_one ht
+-  have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
+-  have hmax : t ^ d < (maxIndepSet d : ℝ) :=
+-    lt_of_lt_of_le hlt (by exact_mod_cast card_le_maxIndepSet hS)
+-  have hroot := Real.rpow_lt_rpow (pow_nonneg h0 d) hmax (inv_pos.mpr hd')
+-  rw [← Real.rpow_natCast, ← Real.rpow_mul h0, mul_inv_cancel₀ hd'.ne', Real.rpow_one] at hroot
+-  exact lt_of_lt_of_le hroot (le_ciSup shannonCapacityC7_bddAbove ⟨d, hd⟩)
++    {C : Finset (PartialWord (Fin n))} (hC : IsPartialCode C) (hW : 1 < pwWeight t C) : Beats t := by
++  have hT : 1 ≤ t ^ 5 := one_le_pow₀ ht
++  rw [pwWeight_eq_raw] at hW
++  have hconv := exists_indepSet_of_partialCode hn hT hC hW
++  choose SS hSS hb using hconv
++  exact beats_of_seq hT SS hSS hb
+ 
+ /-- The same on any finite index type. -/
+ theorem capacity_gt {ι : Type} [Fintype ι] [Nonempty ι] {t : ℝ} (ht : 1 ≤ t)
+-    {C : Finset (PartialWord ι)} (hC : IsPartialCode C) (hW : 1 < pwWeight t C) :
+-    t < shannonCapacityC7 := by
++    {C : Finset (PartialWord ι)} (hC : IsPartialCode C) (hW : 1 < pwWeight t C) : Beats t := by
+   classical
+   obtain ⟨h1, h2⟩ := isPartialCode_reindex (Fintype.equivFin ι) hC
+   exact capacity_gt_of_partialCode Fintype.card_pos ht h1 (by rw [h2]; exact hW)
+diff -ruN a/C7/Cert.lean b/C7/Cert.lean
+--- a/C7/Cert.lean	2026-12-25 23:08:27.935907500 +0300
++++ b/C7/Cert.lean	2026-12-25 23:08:32.059152000 +0300
+@@ -214,7 +214,7 @@
+   exact this _ (fun _ h => h) _ (p0_ok hs t)
+ 
+ /-- Soundness of the certificate format. -/
+-theorem Cert.sound {t : ℝ} (ht : 1 ≤ t) (hw : 1 < D.weight t) : t < shannonCapacityC7 := by
++theorem Cert.sound {t : ℝ} (ht : 1 ≤ t) (hw : 1 < D.weight t) : Beats t := by
+   obtain ⟨hs, -, -, -, hpats⟩ := D.check_parts hD
+   have hseq : SeqOK t (D.forest.map (treeW D.seed D.yz t (D.lists t) .main)) := seq_ok fun w hw => by
+     obtain ⟨T, -, rfl⟩ := List.mem_map.mp hw
+diff -ruN a/C7/Node.lean b/C7/Node.lean
+--- a/C7/Node.lean	2026-12-25 23:08:29.035245300 +0300
++++ b/C7/Node.lean	2026-12-25 23:08:32.283273600 +0300
+@@ -119,8 +119,8 @@
+     exact pwSeparated_ne (sep_box_of_safe hA hB (h x hx y hy hxy) w hw₁ w hw₂) rfl
+   calc
+     pwWeight t (out L R s)
+-        = ∑ w ∈ s.toFinset.biUnion (fun x => boxW (L x.1) (R x.2)), (t⁻¹) ^ specCount w := rfl
+-    _ = ∑ x ∈ s.toFinset, ∑ w ∈ boxW (L x.1) (R x.2), (t⁻¹) ^ specCount w :=
++        = ∑ w ∈ s.toFinset.biUnion (fun x => boxW (L x.1) (R x.2)), (t⁻¹) ^ (5 * specCount w) := rfl
++    _ = ∑ x ∈ s.toFinset, ∑ w ∈ boxW (L x.1) (R x.2), (t⁻¹) ^ (5 * specCount w) :=
+           Finset.sum_biUnion hdisj
+     _ = ∑ x ∈ s.toFinset, pwWeight t (L x.1) * pwWeight t (R x.2) := by
+           refine Finset.sum_congr rfl fun x _ => ?_
+diff -ruN a/C7/Public.lean b/C7/Public.lean
+--- a/C7/Public.lean	2026-12-25 23:08:29.222301200 +0300
++++ b/C7/Public.lean	2026-12-25 23:08:32.388001300 +0300
+@@ -115,7 +115,7 @@
+ def leafCl (s : Seed) (x : ℕ) : Cl := (s.sN.any fun y => !sepNat x y, (s.sA ++ s.sD).any fun y => !sepNat x y)
+ 
+ /-- A group as a word on `k` groups (used at `k = 1`). -/
+-def leafK (k : ℕ) (x : ℕ) : PartialWord (Blk k) := fun p => some (digit x p.2)
++def leafK (k : ℕ) (x : ℕ) : PartialWord (Blk k) := fun p => if p.2 = 0 then some (toL x) else none
+ 
+ /-- `m` free groups. -/
+ def freeW (m k : ℕ) (c : Cl) : Finset (PartialWord (Blk k)) :=
+@@ -437,11 +437,10 @@
+       have hs : sepNat x y = true := by
+         have := List.any_eq_false.mp hany y hy
+         simpa using this
+-      obtain ⟨i, _, hi⟩ := List.any_eq_true.mp hs
+-      refine ⟨(0, i), digit x i, digit y i, rfl, ?_, by simpa [far] using hi⟩
+-      have := congrFun hyv i
++      refine ⟨(0, 0), toL x, toL y, by simp [leafK], ?_, sepNat_adj hs⟩
++      have := congrFun hyv 0
+       simp only [grp] at this
+-      exact this.symm
++      simpa using this.symm
+     have h1 : (1 : ZMod 2) ≠ 0 := by decide
+     constructor
+     · intro e
+diff -ruN a/C7/Q1Bound.lean b/C7/Q1Bound.lean
+--- a/C7/Q1Bound.lean	2026-12-25 23:08:29.523363000 +0300
++++ b/C7/Q1Bound.lean	2026-12-25 23:08:32.514267300 +0300
+@@ -1,23 +1,25 @@
+ import C7.Q1Check
+ import C7.Bound
+ 
+-/-! The q1 weight estimate at the cutoff 32588576710968 / 10^13. The integer evaluation is run by `native_decide`, so
+-`q1_weight` trusts the Lean compiler (axiom `Lean.ofReduceBool`), like `q1_check`. The step from both to the capacity
+-bound (`Cert.boundF`, via `weightF = weightN` and `Cert.bound`) is kernel-checked with the standard axioms only. -/
++/-! The stripped certificate (`strip2.json`: the record certificate with its two isolated groups 700 and 11554
++removed) at the cutoff 32553034606201 / 10^13, then the two groups added back by Shannon's disjoint-union step
++(`C7/Capacity.lean`): Θ(C₇) > 32588576922069 / 10^13. The integer evaluation and the certificate check run by
++`native_decide` (axiom `Lean.ofReduceBool`), as does the check that the two groups are outside the pool and far
++from it (`core_facts`). Everything else is kernel-checked with the standard axioms. -/
+ 
+ namespace C7
+ 
+ -- Excess of the downward-rounded weight over 1, in units of 10^-60 (must be positive).
+-#eval (q1.weightF (10 ^ 60) 32588576710968 (10 ^ 13) : Int) - 10 ^ 60
++#eval (q1.weightF (10 ^ 60) 32553034606201 (10 ^ 13) : Int) - 10 ^ 60
+ 
+-theorem q1_weight : 10 ^ 60 < q1.weightF (10 ^ 60) 32588576710968 (10 ^ 13) := by native_decide
++theorem q1_weight : 10 ^ 60 < q1.weightF (10 ^ 60) 32553034606201 (10 ^ 13) := by native_decide
+ 
+-theorem q1_bound : (32588576710968 / 10 ^ 13 : ℝ) < C9aShannon.shannonCapacityC7 := by
++theorem q1_bound : (32588576922069 / 10 ^ 13 : ℝ) < C9aShannon.shannonCapacityC7 := by
+   have h := Cert.boundF q1_check (by norm_num) (by norm_num) (by norm_num) (by norm_num) q1_weight
+-  convert h using 1
+-  norm_num
++  exact h _ (by norm_num) (by push_cast; norm_num)
+ 
+ end C7
+ #print axioms C7.q1_check
+ #print axioms C7.q1_weight
++#print axioms C7.core_facts
+ #print axioms C7.q1_bound
+diff -ruN a/C7/Rounds.lean b/C7/Rounds.lean
+--- a/C7/Rounds.lean	2026-12-25 23:08:30.295401800 +0300
++++ b/C7/Rounds.lean	2026-12-25 23:08:32.741355300 +0300
+@@ -91,7 +91,7 @@
+ /-- The final patterns: weight above one proves the bound. -/
+ theorem final {ws : List (Lab → ℝ)} (hs : SeqOK t ws) (ht : 1 ≤ t) (pats : List (List Lab))
+     (hp : pats.Pairwise fun a b => seqSep ws.length a b = true) (hw : 1 < (pats.map (seqW ws)).sum) :
+-    t < shannonCapacityC7 := by
++    Beats t := by
+   obtain ⟨ι, _, _, X, h1, h2, h3⟩ := hs
+   obtain ⟨C, _, c2, c3⟩ := union_list (t := t) X h1 pats (hp.imp fun h => h2 _ _ h)
+   have hC : 1 < pwWeight t C := by rw [c3]; simpa only [h3] using hw
+diff -ruN a/C7/Words.lean b/C7/Words.lean
+--- a/C7/Words.lean	2026-12-25 23:08:30.596704700 +0300
++++ b/C7/Words.lean	2026-12-25 23:08:33.596600700 +0300
+@@ -14,30 +14,46 @@
+ /-- Two letters are far apart in `C₇`. -/
+ def far (a b : Fin 7) : Bool := !decide (adjC7 a b)
+ 
+-/-- Two encoded groups separate. -/
+-def sepNat (x y : ℕ) : Bool := (List.finRange 5).any fun i => far (digit x i) (digit y i)
++/-- A group as a pool letter (any group outside the pool becomes the default letter; `sepNat` rules that out). -/
++def toL (x : ℕ) : Ltr := if h : x ∈ POOL then ⟨x, h⟩ else default
+ 
+-/-- The group as a word on five letters. -/
+-def grp (x : ℕ) : PartialWord (Fin 5) := fun i => some (digit x i)
++/-- Two encoded groups separate: both lie in the pool and some letter pair is far apart. -/
++def sepNat (x y : ℕ) : Bool :=
++  inPool x && inPool y && (List.finRange 5).any fun i => far (digit x i) (digit y i)
++
++/-- The group as one letter on the first of five places (the other four stay free). -/
++def grp (x : ℕ) : PartialWord (Fin 5) := fun i => if i = 0 then some (toL x) else none
++
++/-- The group on one group of five places. -/
++def leafW (x : ℕ) : PartialWord (Blk 1) := fun p => if p.2 = 0 then some (toL x) else none
++
++theorem digit_eq_dig (x : ℕ) (i : Fin 5) : digit x i = dig x i := rfl
++
++theorem sepNat_adj {x y : ℕ} (h : sepNat x y = true) : ¬ adjL (toL x) (toL y) := by
++  simp only [sepNat, Bool.and_eq_true] at h
++  obtain ⟨⟨hx', hy'⟩, ha⟩ := h
++  have hx := mem_of_inPool hx'
++  have hy := mem_of_inPool hy'
++  obtain ⟨i, _, hi⟩ := List.any_eq_true.mp ha
++  intro hadj
++  have := hadj i
++  simp only [toL, hx, hy, dite_true] at this
++  simp only [far, digit_eq_dig, Bool.not_eq_true'] at hi
++  exact (of_decide_eq_false hi) this
+ 
+-/-- The group as a word on one group of five letters. -/
+-def leafW (x : ℕ) : PartialWord (Blk 1) := fun p => some (digit x p.2)
++theorem sepNat_grp {x y : ℕ} (h : sepNat x y = true) : PWSeparated (grp x) (grp y) :=
++  ⟨0, toL x, toL y, by simp [grp], by simp [grp], sepNat_adj h⟩
+ 
+-theorem sepNat_grp {x y : ℕ} (h : sepNat x y = true) : PWSeparated (grp x) (grp y) := by
+-  obtain ⟨i, _, hi⟩ := List.any_eq_true.mp h
+-  refine ⟨i, digit x i, digit y i, rfl, rfl, ?_⟩
+-  simpa [far] using hi
+-
+-theorem sepNat_leaf {x y : ℕ} (h : sepNat x y = true) : PWSeparated (leafW x) (leafW y) := by
+-  obtain ⟨i, _, hi⟩ := List.any_eq_true.mp h
+-  refine ⟨(0, i), digit x i, digit y i, rfl, rfl, ?_⟩
+-  simpa [far] using hi
++theorem sepNat_leaf {x y : ℕ} (h : sepNat x y = true) : PWSeparated (leafW x) (leafW y) :=
++  ⟨(0, 0), toL x, toL y, by simp [leafW], by simp [leafW], sepNat_adj h⟩
+ 
+ theorem sepNat_irrefl (x : ℕ) : sepNat x x = false := by
+   unfold sepNat
+-  rw [List.any_eq_false]
+-  intro i _
+-  simp [far, adjC7_refl]
++  have : ((List.finRange 5).any fun i => far (digit x i) (digit x i)) = false := by
++    rw [List.any_eq_false]
++    intro i _
++    simp [far, adjC7_refl]
++  rw [this, Bool.and_false]
+ 
+ /-- The words of a list of groups, on one group. -/
+ def wset (l : List ℕ) : Finset (PartialWord (Blk 1)) := (l.map leafW).toFinset
+@@ -70,8 +86,13 @@
+   obtain ⟨y, hy, rfl⟩ := hv
+   exact sepNat_grp (h x hx y hy)
+ 
+-theorem specCount_leafW (x : ℕ) : specCount (leafW x) = 5 := by
+-  simp [specCount, leafW]
++theorem specCount_leafW (x : ℕ) : specCount (leafW x) = 1 := by
++  unfold specCount leafW
++  have : (Finset.univ.filter fun p : Blk 1 => (if p.2 = 0 then some (toL x) else none).isSome) =
++      {((0 : Fin 1), (0 : Fin 5))} := by
++    ext ⟨a, b⟩
++    fin_cases a <;> fin_cases b <;> simp
++  rw [this, Finset.card_singleton]
+ 
+ theorem wset_weight {l : List ℕ} (h : l.Pairwise fun x y => sepNat x y = true) (t : ℝ) :
+     pwWeight t (wset l) = l.length * (t⁻¹) ^ 5 := by
+@@ -85,7 +106,7 @@
+     · exact h.imp fun {x y} hxy => fun e => by rw [e, sepNat_irrefl] at hxy; exact Bool.false_ne_true hxy
+   unfold pwWeight wset
+   rw [List.sum_toFinset _ nd, List.map_map]
+-  have e : ((fun u => (t⁻¹) ^ specCount u) ∘ leafW) = fun _ => (t⁻¹) ^ 5 :=
++  have e : ((fun u => (t⁻¹) ^ (5 * specCount u)) ∘ leafW) = fun _ => (t⁻¹) ^ 5 :=
+     funext fun x => by simp only [Function.comp_apply, specCount_leafW]
+   rw [e]
+   clear h nd e
+diff -ruN a/C9a/PartialCode.lean b/C9a/PartialCode.lean
+--- a/C9a/PartialCode.lean	2026-12-25 23:08:30.821559300 +0300
++++ b/C9a/PartialCode.lean	2026-12-25 23:08:34.016496700 +0300
+@@ -1,6 +1,7 @@
+ module
+ 
+ public import C9a.Defs
++public import C9a.Pool
+ public import Mathlib.Data.Fintype.Card
+ public import Mathlib.Data.Fintype.Option
+ public import Mathlib.Data.Fintype.Pi
+@@ -13,16 +14,16 @@
+ 
+ /-- A partial word on an arbitrary finite coordinate type `ι`: `none` is a free letter (`*`),
+ `some a` is a specified letter `a ∈ Fin 7`. -/
+-abbrev PartialWord (ι : Type*) := ι → Option (Fin 7)
++abbrev PartialWord (ι : Type*) := ι → Option Ltr
+ 
+ /-- Two partial words separate if some coordinate is specified in both and non-confusable. -/
+ def PWSeparated {ι : Type*} (u v : PartialWord ι) : Prop :=
+-  ∃ i : ι, ∃ a b : Fin 7, u i = some a ∧ v i = some b ∧ ¬ adjC7 a b
++  ∃ i : ι, ∃ a b : Ltr, u i = some a ∧ v i = some b ∧ ¬ adjL a b
+ 
+ lemma pwSeparated_symm {ι : Type*} {u v : PartialWord ι} (h : PWSeparated u v) :
+     PWSeparated v u := by
+   rcases h with ⟨i, a, b, hu, hv, hna⟩
+-  exact ⟨i, b, a, hv, hu, fun hba => hna (adjC7_symm hba)⟩
++  exact ⟨i, b, a, hv, hu, fun hba => hna (adjL_symm hba)⟩
+ 
+ lemma pwSeparated_ne {ι : Type*} {u v : PartialWord ι} (h : PWSeparated u v) : u ≠ v := by
+   rintro rfl
+@@ -30,7 +31,7 @@
+   rw [ha] at hb
+   injection hb with hab
+   subst hab
+-  exact hna (adjC7_refl a)
++  exact hna (adjL_refl a)
+ 
+ /-- A partial code is a finite set of pairwise separated partial words. -/
+ def IsPartialCode {ι : Type*} (C : Finset (PartialWord ι)) : Prop :=
+@@ -47,7 +48,22 @@
+ 
+ /-- Weight of a partial code at rate `t`: `∑ u ∈ C, (t⁻¹) ^ (specCount u)`. -/
+ noncomputable def pwWeight {ι : Type*} [Fintype ι] (t : ℝ) (C : Finset (PartialWord ι)) : ℝ :=
+-  ∑ u ∈ C, (t⁻¹) ^ (specCount u)
++  ∑ u ∈ C, (t⁻¹) ^ (5 * specCount u)
++
++/-- Weight per specified group at rate `T` per group. -/
++noncomputable def rawWeight {ι : Type*} [Fintype ι] (T : ℝ) (C : Finset (PartialWord ι)) : ℝ :=
++  ∑ u ∈ C, (T⁻¹) ^ (specCount u)
++
++lemma pwWeight_eq_raw {ι : Type*} [Fintype ι] (t : ℝ) (C : Finset (PartialWord ι)) :
++    pwWeight t C = rawWeight (t ^ 5) C := by
++  unfold pwWeight rawWeight
++  refine Finset.sum_congr rfl fun u _ => ?_
++  rw [pow_mul, inv_pow]
++
++/-- Adjacency and independence for words of pool letters. -/
++def LStrongAdj {n : ℕ} (u v : Fin n → Ltr) : Prop := u ≠ v ∧ ∀ i : Fin n, adjL (u i) (v i)
++
++def LIndep (n : ℕ) (S : Finset (Fin n → Ltr)) : Prop := ∀ u ∈ S, ∀ v ∈ S, ¬ LStrongAdj u v
+ 
+ /-- Reindexing coordinates by an equivalence `e : ι ≃ κ` preserves partial codes and weights. -/
+ def reindexPW {ι κ : Type*} (e : ι ≃ κ) (u : PartialWord ι) : PartialWord κ :=
+@@ -158,7 +174,7 @@
+     refine Finset.sum_congr rfl fun u _ => ?_
+     rw [Finset.mul_sum]
+     refine Finset.sum_congr rfl fun v _ => ?_
+-    rw [specCount_prodPW, pow_add]
++    rw [specCount_prodPW, mul_add, pow_add]
+ 
+ lemma isPartialCode_union {ι : Type*} [Fintype ι] [DecidableEq (PartialWord ι)]
+     {C₁ C₂ : Finset (PartialWord ι)}
+@@ -194,7 +210,7 @@
+ 
+ lemma specCount_pos_of_weight_gt_one {n : ℕ} {t : ℝ}
+     {C : Finset (PartialWord (Fin n))} (hC : IsPartialCode C)
+-    (hW : 1 < pwWeight t C) :
++    (hW : 1 < rawWeight t C) :
+     ∀ u ∈ C, 0 < specCount u := by
+   intro u hu
+   by_contra h0
+@@ -222,7 +238,7 @@
+       rw [Finset.mem_singleton.mp hv]
+       exact hu
+   rw [hsub] at hW
+-  unfold pwWeight at hW
++  unfold rawWeight at hW
+   simp [hspec0] at hW
+ 
+ private lemma div_sub_add_one_ge {j a n : ℕ} (hn : 0 < n) (ha : a ≤ n) (hj : n ≤ j) :
+@@ -235,25 +251,24 @@
+ yields an explicit finite-dimensional ordinary independent set beating rate `t`. -/
+ theorem exists_indepSet_of_partialCode {n : ℕ} (hn : 0 < n) {t : ℝ} (ht : 1 ≤ t)
+     {C : Finset (PartialWord (Fin n))} (hC : IsPartialCode C)
+-    (hW : 1 < pwWeight t C) :
+-    ∃ d : ℕ, 0 < d ∧ ∃ S : Finset (Fin d → Fin 7),
+-      IsIndepSet d S ∧ t ^ d < (S.card : ℝ) := by
++    (hW : 1 < rawWeight t C) :
++    ∀ j : ℕ, ∃ S : Finset (Fin j → Ltr), LIndep j S ∧ t ^ j ≤ t ^ n * (S.card : ℝ) := by
+   classical
+   have hpos_spec : ∀ u ∈ C, 0 < specCount u := specCount_pos_of_weight_gt_one hC hW
+   have hle_spec : ∀ u ∈ C, specCount u ≤ n := fun u _ => by
+     simpa using specCount_le_card u
+   -- Construct by strong induction on j an ordinary independent set S_j of size satisfying the growth bound.
+-  set W : ℝ := pwWeight t C
++  set W : ℝ := rawWeight t C
+   have hW_pos : 0 < W := lt_trans zero_lt_one hW
+   have ht_pos : 0 < t := lt_of_lt_of_le zero_lt_one ht
+   have h_ind : ∀ j : ℕ,
+-      ∃ S : Finset (Fin j → Fin 7),
+-        IsIndepSet j S ∧ t ^ j * W ^ (j / n) ≤ t ^ n * (S.card : ℝ) := by
++      ∃ S : Finset (Fin j → Ltr),
++        LIndep j S ∧ t ^ j * W ^ (j / n) ≤ t ^ n * (S.card : ℝ) := by
+     intro j
+     induction j using Nat.strong_induction_on with
+     | ind j ih =>
+       by_cases hjn : j < n
+-      · refine ⟨{fun _ => 0}, ?_, ?_⟩
++      · refine ⟨{fun _ => default}, ?_, ?_⟩
+         · intro u hu v hv hadj
+           rw [Finset.mem_singleton.mp hu, Finset.mem_singleton.mp hv] at hadj
+           exact hadj.1 rfl
+@@ -262,15 +277,15 @@
+       · push Not at hjn
+         -- For each u ∈ C, pick an independent set T_u of length j - specCount u from IH.
+         have hstep : ∀ u : {x // x ∈ C},
+-            ∃ T : Finset (Fin (j - specCount u.1) → Fin 7),
+-              IsIndepSet (j - specCount u.1) T ∧
++            ∃ T : Finset (Fin (j - specCount u.1) → Ltr),
++              LIndep (j - specCount u.1) T ∧
+               t ^ (j - specCount u.1) * W ^ ((j - specCount u.1) / n) ≤
+                 t ^ n * (T.card : ℝ) := by
+           intro ⟨u, hu⟩
+           have hlt : j - specCount u < j := Nat.sub_lt (lt_of_lt_of_le hn hjn) (hpos_spec u hu)
+           exact ih (j - specCount u) hlt
+         choose T hT_indep hT_bound using hstep
+-        -- For each u ∈ C, embed T ⟨u, hu⟩ into Fin j → Fin 7 by filling specified coords of u
++        -- For each u ∈ C, embed T ⟨u, hu⟩ into Fin j → Ltr by filling specified coords of u
+         -- and placing the continuation word in the remaining `j - specCount u` coords.
+         let remSet (u : PartialWord (Fin n)) : Finset (Fin j) :=
+           Finset.univ.filter fun idx : Fin j =>
+@@ -308,17 +323,17 @@
+         -- Construct an explicit equivalence `remEquiv u : {idx : Fin j // idx ∈ remSet u} ≃ Fin (j - specCount u)`
+         let remEquiv (u : {x // x ∈ C}) : {idx : Fin j // idx ∈ remSet u.1} ≃ Fin (j - specCount u.1) :=
+           (Fintype.equivFinOfCardEq (by rw [Fintype.card_coe]; exact hrem_card u.1 u.2))
+-        -- Define fill u w : Fin j → Fin 7
+-        let fill (u : {x // x ∈ C}) (w : Fin (j - specCount u.1) → Fin 7) : Fin j → Fin 7 :=
++        -- Define fill u w : Fin j → Ltr
++        let fill (u : {x // x ∈ C}) (w : Fin (j - specCount u.1) → Ltr) : Fin j → Ltr :=
+           fun idx =>
+             if hmem : idx ∈ remSet u.1 then
+               w (remEquiv u ⟨idx, hmem⟩)
+             else
+               if hlt : idx.val < n then
+-                (u.1 ⟨idx.val, hlt⟩).getD 0
+-              else 0
+-        have hfill_spec : ∀ (u : {x // x ∈ C}) (w : Fin (j - specCount u.1) → Fin 7)
+-            (i : Fin n) (a : Fin 7), u.1 i = some a →
++                (u.1 ⟨idx.val, hlt⟩).getD default
++              else default
++        have hfill_spec : ∀ (u : {x // x ∈ C}) (w : Fin (j - specCount u.1) → Ltr)
++            (i : Fin n) (a : Ltr), u.1 i = some a →
+             fill u w ⟨i.val, lt_of_lt_of_le i.isLt hjn⟩ = a := by
+           intro u w i a hua
+           have hnotmem : (⟨i.val, lt_of_lt_of_le i.isLt hjn⟩ : Fin j) ∉ remSet u.1 := by
+@@ -331,10 +346,10 @@
+           have := congrFun hEq r.1
+           simp only [fill, r.2, dite_true, Subtype.coe_eta] at this
+           simpa [r] using this
+-        let piece (u : {x // x ∈ C}) : Finset (Fin j → Fin 7) := (T u).image (fill u)
+-        let S : Finset (Fin j → Fin 7) := Finset.univ.biUnion piece
++        let piece (u : {x // x ∈ C}) : Finset (Fin j → Ltr) := (T u).image (fill u)
++        let S : Finset (Fin j → Ltr) := Finset.univ.biUnion piece
+         have hpiece_sep : ∀ (u₁ u₂ : {x // x ∈ C}), u₁ ≠ u₂ →
+-            ∀ x ∈ piece u₁, ∀ y ∈ piece u₂, ¬ StrongAdj x y := by
++            ∀ x ∈ piece u₁, ∀ y ∈ piece u₂, ¬ LStrongAdj x y := by
+           intro u₁ u₂ hne x hx y hy hadj
+           rcases Finset.mem_image.mp hx with ⟨w₁, _, rfl⟩
+           rcases Finset.mem_image.mp hy with ⟨w₂, _, rfl⟩
+@@ -343,7 +358,7 @@
+           have hi := hadj.2 ⟨i.val, lt_of_lt_of_le i.isLt hjn⟩
+           rw [hfill_spec u₁ w₁ i a ha, hfill_spec u₂ w₂ i b hb] at hi
+           exact hna hi
+-        have hS_indep : IsIndepSet j S := by
++        have hS_indep : LIndep j S := by
+           intro x hx y hy hadj
+           rcases Finset.mem_biUnion.mp hx with ⟨u₁, _, hx₁⟩
+           rcases Finset.mem_biUnion.mp hy with ⟨u₂, _, hy₂⟩
+@@ -370,7 +385,7 @@
+           rcases hC u₁.1 u₁.2 u₂.1 u₂.2 hne_val with ⟨i, a, b, ha, hb, hna⟩
+           have hi := congrFun hEq ⟨i.val, lt_of_lt_of_le i.isLt hjn⟩
+           rw [hfill_spec u₁ w₁ i a ha, hfill_spec u₂ w₂ i b hb] at hi
+-          exact hna (hi ▸ adjC7_refl a)
++          exact hna (hi ▸ adjL_refl a)
+         have hS_card : S.card = ∑ u : {x // x ∈ C}, (T u).card := by
+           rw [Finset.card_biUnion hdisj]
+           refine Finset.sum_congr rfl fun u _ => ?_
+@@ -411,40 +426,9 @@
+         have hlhs : t ^ j * W ^ (j / n - 1) * W = t ^ j * W ^ (j / n) := by
+           rw [mul_assoc, hpow_W]
+         linarith
+-  -- Now pick k ≥ 1 with t ^ n < W ^ k and set d = k * n!
+-  have hex_k : ∃ k : ℕ, t ^ n < W ^ k := by
+-    have hW1 : 0 < W - 1 := sub_pos.mpr hW
+-    obtain ⟨k, hk⟩ := exists_nat_gt (t ^ n / (W - 1))
+-    refine ⟨k, ?_⟩
+-    have hbern : ∀ m : ℕ, 1 + (m : ℝ) * (W - 1) ≤ W ^ m := by
+-      intro m
+-      induction m with
+-      | zero => simp
+-      | succ m ihm =>
+-        rw [pow_succ, Nat.cast_succ]
+-        have hm_nn : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+-        have hstep : 1 + ((m : ℝ) + 1) * (W - 1) ≤ (1 + (m : ℝ) * (W - 1)) * W := by
+-          nlinarith [mul_nonneg hm_nn (sq_nonneg (W - 1))]
+-        exact le_trans hstep (mul_le_mul_of_nonneg_right ihm hW_pos.le)
+-    have hmul : t ^ n < (k : ℝ) * (W - 1) := (div_lt_iff₀ hW1).mp hk
+-    linarith [hbern k]
+-  rcases hex_k with ⟨k, hk⟩
+-  have hk_pos : 0 < k := by
+-    by_contra h0
+-    have hk0 : k = 0 := Nat.eq_zero_of_not_pos h0
+-    rw [hk0, pow_zero] at hk
+-    have htn_ge : (1 : ℝ) ≤ t ^ n := one_le_pow₀ ht
+-    linarith
+-  let d := k * n
+-  have hd_pos : 0 < d := Nat.mul_pos hk_pos hn
+-  rcases h_ind d with ⟨S, hS_indep, hS_bound⟩
+-  have hd_div : d / n = k := Nat.mul_div_cancel k hn
+-  rw [hd_div] at hS_bound
+-  have htn_pos : 0 < t ^ n := pow_pos ht_pos n
+-  have htd_pos : 0 < t ^ d := pow_pos ht_pos d
+-  have h1 : t ^ d * t ^ n < t ^ d * W ^ k := mul_lt_mul_of_pos_left hk htd_pos
+-  have h2 : t ^ d * t ^ n < t ^ n * (S.card : ℝ) := lt_of_lt_of_le h1 hS_bound
+-  refine ⟨d, hd_pos, S, hS_indep, ?_⟩
+-  nlinarith
++  intro j
++  obtain ⟨S, hS, hb⟩ := h_ind j
++  refine ⟨S, hS, le_trans ?_ hb⟩
++  exact le_mul_of_one_le_right (pow_nonneg ht_pos.le _) (one_le_pow₀ hW.le)
+ 
+ end C9aShannon
+diff -ruN a/lakefile.toml b/lakefile.toml
+--- a/lakefile.toml	2026-12-25 23:08:31.123260800 +0300
++++ b/lakefile.toml	2026-12-25 23:08:34.296380700 +0300
+@@ -11,4 +11,4 @@
+ 
+ [[lean_lib]]
+ name = "C9a"
+-globs = ["C9a.Defs", "C9a.PartialCode"]
++globs = ["C9a.Defs", "C9a.Pool", "C9a.PartialCode"]
