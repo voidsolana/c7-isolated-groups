@@ -6,6 +6,8 @@ $$\Theta(C_7) > \frac{32588576922069}{10^{13}} = 3.2588576922069,$$
 
 which is $2.11 \times 10^{-8}$ above [Champagne2026-9a-sixty]'s $3.2588576710968$. The bound rests on that construction and on one standard step: Shannon's inequality $\Theta(G+H) \ge \Theta(G) + \Theta(H)$ for disjoint unions.
 
+> **Update, 26 December.** The table's top entry is now [PS2026-9a-corona] at $3.25885880345140$, which builds on this isolated pair. Pulikkoonattu and Shivaram's newer `initial` schedule is published at $3.25885887603884$. With their unchanged schedule and checkers it passes at $3.25885887606402$ ($+2.518 \times 10^{-11}$) and fails at $\ldots 06403$: see [initial-root/](initial-root/). That construction is theirs. The bound proved below, with its Lean proof, is unchanged.
+
 ## The step
 
 Champagne's certificate ([sixty/iter.json](https://github.com/champagnej/c7-matching-9a/blob/57c1bb18934af4b8b1a687f8e63d58e58edd6140/sixty/iter.json), tag `Champagne2026-9a-sixty`) builds every word from five-letter groups taken from a finite pool $W$: the six seed sets and the 65 public leaves, 1,017 groups in all. Two of them, 700 and 11554, have no other pool group in their closed $C_7^{\boxtimes 5}$ neighbourhood. Both lie in the seed sets $B$ and $N$. So $G[W] = G[W'] + \overline{K_2}$ with $W' = W \setminus \{700, 11554\}$.
