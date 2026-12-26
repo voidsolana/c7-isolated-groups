@@ -1,0 +1,11 @@
+Checked projections, alternate seed, isometry, row pairs, joins and calls
+Depth 2287 table counts {'base': 47, 'small': 21, 'p': 198, '0': 597, '1': 533, 'd': 67} terminal widths [15, 18, 21]
+Excess at 3.25885887606403 at least -1010735427458479765278883756196091447373276 / 100000000000000000000000000000000000000000000000000
+Traceback (most recent call last):
+  File "/home/claude/ext/ps/experiments/c7-cascade/initial_325885887603884/witness/verify_compass.py", line 1103, in <module>
+    run(here if len(sys.argv) == 2 else Path(sys.argv[2]), sys.argv[1])
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/ext/ps/experiments/c7-cascade/initial_325885887603884/witness/verify_compass.py", line 110, in run
+    assert lo > 0
+           ^^^^^^
+AssertionError
